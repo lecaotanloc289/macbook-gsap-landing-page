@@ -78,6 +78,7 @@ And many more, including code architecture and reusability.
 The page keeps scrolling at 60fps by following a few rules. Keep them when adding sections:
 
 - **Canvases render only on screen.** Each `<Canvas>` sets `frameloop` from `useInView` (`src/hooks/useInView.ts`) and caps `dpr` at `[1, 1.5]`.
+- **Warm up shaders before a canvas scrolls in.** A canvas that starts offscreen puts `<ShaderWarmup />` (`src/components/three/ShaderWarmup.tsx`) inside the Suspense boundary of its models. Without it the first visible frame compiles every shader synchronously and freezes the scroll (100–170ms with a warm shader cache, up to ~1.6s on a first visit).
 - **Videos play only on screen.** DOM videos use `useVideoInView` (`src/hooks/useVideoInView.ts`). The feature MacBook (`src/components/models/Macbook.tsx`) creates one `VideoTexture` per feature video up front and plays only the active one.
 - **Upload textures once.** Never set `texture.needsUpdate = true` on every render.
 - **Scrub with transforms.** Animate `x`, `y`, `scale` and `opacity`, never `left`, `top`, `width` and similar layout properties.

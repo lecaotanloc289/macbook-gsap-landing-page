@@ -10,6 +10,7 @@ import useMacbookStore from "../store/index";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import useInView from "../hooks/useInView";
+import ShaderWarmup from "./three/ShaderWarmup";
 
 const ModelScroll = ({ playing }: { playing: boolean }) => {
   const groupRef = useRef(null);
@@ -74,6 +75,7 @@ const ModelScroll = ({ playing }: { playing: boolean }) => {
         <MacbookModel
           playing={playing}
           scale={isMobile ? 0.05 : 0.08} position={[0, -1, 0]} />
+        <ShaderWarmup />
       </Suspense>
     </group>
   );
