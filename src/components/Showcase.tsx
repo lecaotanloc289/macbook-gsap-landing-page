@@ -1,13 +1,27 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { useMediaQuery } from "react-responsive";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import useVideoInView from "../hooks/useVideoInView";
+import useInView from "../hooks/useInView";
 
 const Showcase = () => {
   const isTablet = useMediaQuery({ query: "(max-width: 1024px)" });
   const videoRef = useRef<HTMLVideoElement>(null);
   useVideoInView(videoRef);
+  // Start buffering half a screen ahead. Showcase sits only ~2 screens below
+  // the top, so a wider margin would fire on load and defer nothing; the file
+  // is faststart-encoded, so playback starts after the first few hundred KB.
+  const nearby = useInView(videoRef, "50% 0px");
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!nearby || !video || video.preload === "auto") return;
+    video.preload = "auto";
+    // Changing `preload` alone does not restart a fetch the browser already
+    // parked, in every engine; load() re-runs resource selection. Skip it once
+    // data exists so a playing video is never reset.
+    if (video.readyState === 0) video.load();
+  }, [nearby]);
 
   useGSAP(() => {
     if (!isTablet) {
@@ -31,9 +45,15 @@ const Showcase = () => {
   return (
     <section id="showcase">
       <div className="media">
+        {/* preload="none" and no autoPlay: the page's heaviest file (~9.4MB)
+            starts downloading only when the section is close (see effect
+            above); useVideoInView plays it once it is on screen. */}
         <video
           ref={videoRef}
-          src="/videos/game.mp4" loop muted autoPlay playsInline />
+          src="/videos/game.mp4"
+          poster="/videos/game-poster.webp"
+          preload="none"
+          loop muted playsInline />
         <div className="mask">
           <img src="/mask-logo.svg" alt="Mask Image" className="" />
         </div>

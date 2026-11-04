@@ -38,4 +38,4 @@ Every push to `main` deploys to production at `macbook.lecaotanloc.dev` through 
 ## Known issues
 
 - `pnpm type-check` and `pnpm lint` already fail in the gltfjsx model files (untyped `nodes` and `materials`, `any` props) and on `PresentationControls` props. CI does not run them. Do not treat these failures as regressions. Just avoid adding new ones.
-- `public/videos/game.mp4` (about 13MB) is the heaviest asset and has not been re-encoded yet.
+- `public/videos/game.mp4` (about 9.4MB, 1920×1200) is still the heaviest asset. It is `preload="none"` with a WebP poster and starts buffering only when Showcase is half a screen away (`src/components/Showcase.tsx`).
