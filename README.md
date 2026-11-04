@@ -85,6 +85,7 @@ The page keeps scrolling at 60fps by following a few rules. Keep them when addin
 - **Reserve media size above pinned sections.** ScrollTrigger measures pin spacers once, so a video whose height changes after load (e.g. `#showcase video`, fixed with `aspect-[16/10]`) makes the next section scroll over the pinned one.
 - **Import GSAP plugins by path**, e.g. `gsap/ScrollTrigger`, not `gsap/all`.
 - **Images are WebP** in `public/`. Convert new ones with `cwebp -q 85 in.png -o out.webp`.
+- **Videos are sized for where they show, with no audio track** (they always play muted). Page videos stay at most 1920px wide; videos used as a 3D screen texture stay at most 1280×720, since every frame is uploaded to the GPU. Encode with `ffmpeg -i in.mp4 -vf "scale=1280:-2:flags=lanczos" -c:v libx264 -preset slow -crf 23 -pix_fmt yuv420p -an -movflags +faststart out.mp4` (`game.mp4` uses `scale=1920:1200` and `-crf 26`).
 
 ## <a name="quick-start"> Quick Start</a>
 Follow these steps to set up the project locally on your machine.
