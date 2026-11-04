@@ -3,7 +3,7 @@ import StudioLight from "./three/StudioLight";
 import { features } from "../constants";
 import clsx from "clsx";
 import { Suspense, useRef } from "react";
-import { Html } from "@react-three/drei";
+import { Html, PerformanceMonitor } from "@react-three/drei";
 import MacbookModel from "./models/Macbook";
 import { useMediaQuery } from "react-responsive";
 import useMacbookStore from "../store/index";
@@ -11,6 +11,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import useInView from "../hooks/useInView";
 import ShaderWarmup from "./three/ShaderWarmup";
+import useAdaptiveDpr from "../hooks/useAdaptiveDpr";
 
 const ModelScroll = ({ playing }: { playing: boolean }) => {
   const groupRef = useRef(null);
@@ -84,6 +85,7 @@ const ModelScroll = ({ playing }: { playing: boolean }) => {
 const Features = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef);
+  const { dpr, monitorProps } = useAdaptiveDpr();
 
   return (
     <section id="features" ref={sectionRef}>
@@ -92,10 +94,11 @@ const Features = () => {
       <Canvas
         id="f-canvas"
         camera={{}}
-        // Cap pixel ratio (retina = 2-3x fill cost) and stop rendering offscreen.
-        dpr={[1, 1.5]}
+        // Capped pixel ratio that drops on slow devices; no rendering offscreen.
+        dpr={dpr}
         frameloop={inView ? "always" : "never"}
       >
+        <PerformanceMonitor {...monitorProps} />
         <StudioLight />
         <ambientLight intensity={0.5} />
         <ModelScroll playing={inView} />

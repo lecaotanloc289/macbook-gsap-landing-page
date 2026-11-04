@@ -6,6 +6,8 @@ import ModelSwitcher from "./three/ModelSwitcher";
 import { useMediaQuery } from "react-responsive";
 import { useRef } from "react";
 import useInView from "../hooks/useInView";
+import useAdaptiveDpr from "../hooks/useAdaptiveDpr";
+import { PerformanceMonitor } from "@react-three/drei";
 
 const ProductViewer = () => {
   const color = useMacbookStore((s) => s.color);
@@ -15,6 +17,7 @@ const ProductViewer = () => {
   const isMobile = useMediaQuery({ query: "(max-width: 1024px)" });
   const sectionRef = useRef<HTMLElement>(null);
   const inView = useInView(sectionRef);
+  const { dpr, monitorProps } = useAdaptiveDpr();
   return (
     <section id="product-viewer" ref={sectionRef}>
       <h2>Take a closer look.</h2>
@@ -59,11 +62,12 @@ const ProductViewer = () => {
       </div>
       <Canvas
         id="canvas"
-        // Cap pixel ratio (retina = 2-3x fill cost) and stop rendering offscreen.
-        dpr={[1, 1.5]}
+        // Capped pixel ratio that drops on slow devices; no rendering offscreen.
+        dpr={dpr}
         frameloop={inView ? "always" : "never"}
         camera={{ position: [0, 2, 5], fov: 50, near: 0.1, far: 100 }}
       >
+        <PerformanceMonitor {...monitorProps} />
         {/* x, y, z */}
 
         {/* <Box
